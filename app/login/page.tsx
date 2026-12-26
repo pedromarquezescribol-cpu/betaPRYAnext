@@ -43,9 +43,12 @@ export default function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="username">Usuario Superadmin</Label>
             <div className="relative">
-              <User className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+              <User className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <Input
                 id="username"
+                name="username"
+                autoComplete="username"
+                spellCheck={false}
                 defaultValue="superadmin"
                 className="pl-9"
                 readOnly
@@ -55,10 +58,12 @@ export default function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="password">Contraseña</Label>
             <div className="relative">
-              <Lock className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+              <Lock className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <Input
                 id="password"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 defaultValue="••••••••••••"
                 className="pl-9"
                 readOnly

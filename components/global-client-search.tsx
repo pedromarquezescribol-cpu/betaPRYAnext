@@ -64,12 +64,15 @@ export function GlobalClientSearch() {
 
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="absolute top-3.5 left-3.5 h-5 w-5 text-muted-foreground" />
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute top-3.5 left-3.5 h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <Input
+              name="client-risk-search"
+              autoComplete="off"
+              spellCheck={false}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Ej. 8392014, 5192837011 o 71548291..."
+              placeholder="Ej. 8392014, 5192837011 o 71548291…"
               className="h-12 pl-11 text-base"
               aria-label="Buscar cliente por CI, NIT o celular"
             />
@@ -100,7 +103,7 @@ export function GlobalClientSearch() {
         </div>
 
         {query.trim() !== "" && (
-          <div className="space-y-4 pt-2">
+          <div className="space-y-4 pt-2" aria-live="polite">
             <div
               className={cn(
                 "flex items-center gap-3 rounded-xl border px-4 py-3.5 text-base font-semibold",
@@ -170,7 +173,7 @@ export function GlobalClientSearch() {
                         <div className="text-sm font-medium text-brand-blue dark:text-brand-sky">
                           Negocio: {admin.businessName} ({admin.name})
                         </div>
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-sm text-muted-foreground tabular-nums">
                           Créditos activos: {client.activeLoansCount}
                           {client.totalDebtBOB > 0 &&
                             ` · Saldo: ${formatCurrency(client.totalDebtBOB, "BOB")}`}

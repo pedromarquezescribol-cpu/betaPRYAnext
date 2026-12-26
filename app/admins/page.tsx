@@ -96,9 +96,12 @@ export default function AdminsManagementPage() {
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative w-full sm:w-72">
-                  <Search className="absolute top-3 left-3.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="absolute top-3 left-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   <Input
-                    placeholder="Buscar por nombre o negocio..."
+                    name="admin-search"
+                    autoComplete="off"
+                    placeholder="Buscar por nombre o negocio…"
+                    aria-label="Buscar administrador por nombre o negocio"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="h-11 pl-10 text-base"
@@ -183,7 +186,7 @@ export default function AdminsManagementPage() {
                       </div>
                     </TableCell>
 
-                    <TableCell className="py-4">
+                    <TableCell className="py-4 tabular-nums">
                       <div className="text-base font-bold text-brand-blue dark:text-brand-sky">
                         {formatCurrency(admin.capitalBOB, "BOB")}
                       </div>
@@ -194,7 +197,7 @@ export default function AdminsManagementPage() {
                       )}
                     </TableCell>
 
-                    <TableCell className="py-4">
+                    <TableCell className="py-4 tabular-nums">
                       <Badge
                         variant={
                           admin.delinquencyRate >= 20

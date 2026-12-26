@@ -74,9 +74,12 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
       <Card>
         <CardContent className="flex flex-wrap gap-3 pt-6">
           <div className="relative min-w-[240px] flex-1">
-            <Search className="absolute top-3 left-3.5 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute top-3 left-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Buscar por código o nombre del cliente..."
+              name="loan-search"
+              autoComplete="off"
+              placeholder="Buscar por código o nombre del cliente…"
+              aria-label="Buscar préstamo por código o nombre del cliente"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-11 pl-10 text-base"
@@ -243,7 +246,7 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
                       <TableHead className="text-sm">Estado</TableHead>
                     </TableRow>
                   </TableHeader>
-                  <TableBody>
+                  <TableBody className="tabular-nums">
                     {selectedLoan.installments.map((inst) => (
                       <TableRow key={inst.number}>
                         <TableCell className="py-3.5 font-mono text-sm">

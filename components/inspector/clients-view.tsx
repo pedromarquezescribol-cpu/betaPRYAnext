@@ -111,10 +111,13 @@ export function ClientsInspectorView({
               Directorio de Clientes ({filtered.length})
             </CardTitle>
             <div className="flex flex-col gap-2 pt-2 sm:flex-row">
-              <div className="relative flex-1">
-                <Search className="absolute top-2.5 left-3 h-4 w-4 text-muted-foreground" />
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute top-3 left-3 h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <Input
-                  placeholder="Nombre, CI, NIT o teléfono..."
+                  name="client-directory-search"
+                  autoComplete="off"
+                  placeholder="Nombre, CI, NIT o teléfono…"
+                  aria-label="Buscar cliente por nombre, CI, NIT o teléfono"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="h-11 pl-9 text-base"
@@ -242,8 +245,9 @@ export function ClientsInspectorView({
                             subtitle: `CI: ${selectedClient.idNumber} · ${selectedClient.phone}`,
                           })
                         }
+                        aria-label={`Ampliar foto de perfil de ${selectedClient.name}`}
                         title="Clic para ampliar foto de perfil"
-                        className="group relative rounded-full focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                        className="group relative rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
                       >
                         <Avatar className="h-14 w-14">
                           <AvatarImage
@@ -373,13 +377,17 @@ export function ClientsInspectorView({
                                     subtitle: `${GUARANTEE_TYPE_LABEL[g.type]} · Valor estimado: ${formatCurrency(g.estimatedValue, g.currency)}`,
                                   })
                                 }
+                                aria-label={`Ampliar foto de garantía: ${g.title}`}
                                 title="Clic para ver foto en grande"
-                                className="group relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-border focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                                className="group relative h-16 w-20 shrink-0 overflow-hidden rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={g.photoUrl}
                                   alt={g.title}
+                                  width={80}
+                                  height={64}
+                                  loading="lazy"
                                   className="h-full w-full object-cover transition-transform group-hover:scale-105"
                                 />
                                 <span className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
@@ -453,6 +461,8 @@ export function ClientsInspectorView({
               <img
                 src={previewPhoto.url}
                 alt={previewPhoto.title}
+                width={800}
+                height={600}
                 className="max-h-[70vh] w-full object-contain"
               />
             </div>

@@ -39,6 +39,12 @@ export function InspectorShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-blue focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Saltar al contenido principal
+      </a>
       {/* Barra superior fija con retorno claro */}
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8">
@@ -95,13 +101,13 @@ export function InspectorShell({
                   key={tab.href}
                   href={tab.href}
                   className={cn(
-                    "flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors",
+                    "flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "bg-brand-blue text-white shadow-sm dark:bg-brand-sky dark:text-slate-950"
                       : "text-foreground/75 hover:bg-secondary hover:text-secondary-foreground"
                   )}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{tab.label}</span>
                 </Link>
               );
@@ -110,7 +116,7 @@ export function InspectorShell({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 p-5 md:p-8">
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 p-5 md:p-8">
         {children}
       </main>
     </div>

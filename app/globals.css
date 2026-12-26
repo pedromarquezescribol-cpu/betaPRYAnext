@@ -88,6 +88,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0b131d;
   --foreground: #f1f6fb;
   --card: #111c2a;
@@ -127,8 +128,24 @@
   }
   body {
     @apply bg-background text-foreground;
+    touch-action: manipulation;
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

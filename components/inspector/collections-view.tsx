@@ -41,9 +41,10 @@ export function CollectionsInspectorView({
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <Calendar className="h-5 w-5 text-muted-foreground" />
+          <Calendar className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           <Input
             type="date"
+            aria-label="Seleccionar fecha de cobros"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
             className="h-11 w-48 text-base"

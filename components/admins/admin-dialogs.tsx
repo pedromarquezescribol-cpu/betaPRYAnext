@@ -53,6 +53,8 @@ export function AdminDialogs({ modal, onClose }: AdminDialogsProps) {
               </Label>
               <Input
                 id="create-name"
+                name="name"
+                autoComplete="name"
                 placeholder="Ej. Patricia Morales"
                 className="h-11 text-base"
               />
@@ -63,6 +65,9 @@ export function AdminDialogs({ modal, onClose }: AdminDialogsProps) {
               </Label>
               <Input
                 id="create-username"
+                name="username"
+                autoComplete="username"
+                spellCheck={false}
                 placeholder="Ej. pmorales"
                 className="h-11 text-base"
               />
@@ -73,7 +78,9 @@ export function AdminDialogs({ modal, onClose }: AdminDialogsProps) {
               </Label>
               <Input
                 id="create-pass"
+                name="password"
                 type="password"
+                autoComplete="new-password"
                 placeholder="••••••••"
                 className="h-11 text-base"
               />
@@ -173,7 +180,9 @@ export function AdminDialogs({ modal, onClose }: AdminDialogsProps) {
               </Label>
               <Input
                 id="new-pass"
+                name="new-password"
                 type="password"
+                autoComplete="new-password"
                 placeholder="Mínimo 8 caracteres"
                 className="h-11 text-base"
               />

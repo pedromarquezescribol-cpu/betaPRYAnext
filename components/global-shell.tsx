@@ -26,6 +26,12 @@ export function GlobalShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-blue focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Saltar al contenido principal
+      </a>
       {/* Barra lateral escritorio */}
       <aside className="hidden w-72 shrink-0 flex-col border-r border-border bg-sidebar lg:flex">
         <div className="flex h-18 items-center gap-3.5 px-6">
@@ -57,13 +63,13 @@ export function GlobalShell({ children }: { children: React.ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex min-h-12 items-center gap-3.5 rounded-xl px-4 py-3 text-base font-medium transition-colors",
+                    "flex min-h-12 items-center gap-3.5 rounded-xl px-4 py-3 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "bg-brand-blue text-white shadow-sm dark:bg-brand-sky dark:text-slate-950"
                       : "text-foreground/80 hover:bg-secondary hover:text-secondary-foreground"
                   )}
                 >
-                  <Icon className="h-5 w-5 shrink-0" />
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -142,7 +148,9 @@ export function GlobalShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-5 md:p-8">{children}</main>
+        <main id="main-content" className="flex-1 p-5 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
