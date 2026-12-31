@@ -56,6 +56,12 @@ interface SummaryViewProps {
   historicalMonths: HistoricalMonthPoint[];
 }
 
+const MONTH_LABELS: Record<string, string> = {
+  "2026-12": "Diciembre 2026",
+  "2026-11": "Noviembre 2026",
+  "2026-10": "Octubre 2026",
+};
+
 export function SummaryInspectorView({
   summary,
   historicalMonths,
@@ -70,17 +76,19 @@ export function SummaryInspectorView({
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Resumen Mensual
           </h1>
-          <p className="mt-1 text-base text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
             Ganancias del mes, cumplimiento de cobros y estado actual de cartera.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
           <Select value={month} onValueChange={(v) => v && setMonth(v)}>
-            <SelectTrigger className="h-11 w-48 text-base">
-              <SelectValue placeholder="Mes / Año" />
+            <SelectTrigger className="w-full text-sm data-[size=default]:h-11 sm:w-48">
+              <SelectValue placeholder="Mes / Año">
+                {MONTH_LABELS[month]}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="2026-12">Diciembre 2026</SelectItem>
@@ -88,8 +96,8 @@ export function SummaryInspectorView({
               <SelectItem value="2026-10">Octubre 2026</SelectItem>
             </SelectContent>
           </Select>
-          <Button className="h-11 gap-2 bg-brand-blue px-4 text-base font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950">
-            <FileDown className="h-5 w-5" />
+          <Button className="h-11 w-full gap-2 bg-brand-blue px-4 text-sm font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950 sm:w-auto sm:text-base">
+            <FileDown className="h-5 w-5" aria-hidden="true" />
             Descargar PDF del Mes
           </Button>
         </div>
@@ -336,7 +344,7 @@ export function SummaryInspectorView({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-6 items-end gap-3 pt-4">
+          <div className="grid grid-cols-6 items-end gap-1.5 pt-4 sm:gap-3">
             {historicalMonths.map((point) => {
               const intPct = Math.round(
                 (point.interestCollectedBOB / maxInterest) * 100
@@ -349,19 +357,19 @@ export function SummaryInspectorView({
                   key={point.month}
                   className="flex flex-col items-center gap-2"
                 >
-                  <div className="flex h-44 w-full items-end justify-center gap-2">
+                  <div className="flex h-36 w-full items-end justify-center gap-1 sm:h-44 sm:gap-2">
                     <div
-                      className="w-5 rounded-t bg-brand-sky transition-all"
+                      className="w-3 rounded-t bg-brand-sky transition-all sm:w-5"
                       style={{ height: `${Math.max(12, intPct)}%` }}
                       title={`Interés: ${formatCurrency(point.interestCollectedBOB, "BOB")}`}
                     />
                     <div
-                      className="w-5 rounded-t bg-brand-lime transition-all"
+                      className="w-3 rounded-t bg-brand-lime transition-all sm:w-5"
                       style={{ height: `${Math.max(10, netPct)}%` }}
                       title={`Neto: ${formatCurrency(point.netProfitBOB, "BOB")}`}
                     />
                   </div>
-                  <span className="text-sm font-semibold text-muted-foreground">
+                  <span className="text-xs font-semibold text-muted-foreground sm:text-sm">
                     {point.month}
                   </span>
                 </div>

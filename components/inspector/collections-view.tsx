@@ -34,20 +34,22 @@ export function CollectionsInspectorView({
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cobros del Día</h1>
-          <p className="mt-1 text-base text-muted-foreground">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Cobros del Día
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
             Elige una fecha para ver qué cuotas tocaba cobrar, cuáles se pagaron
             y cuáles están vencidas.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Calendar className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+        <div className="flex w-full items-center gap-2.5 sm:w-auto">
+          <Calendar className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
           <Input
             type="date"
             aria-label="Seleccionar fecha de cobros"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="h-11 w-48 text-base"
+            className="h-11 w-full text-sm sm:w-48 sm:text-base"
           />
         </div>
       </div>
@@ -89,14 +91,14 @@ export function CollectionsInspectorView({
       </div>
 
       <Tabs defaultValue="pending" className="space-y-4">
-        <TabsList className="grid h-12 w-full grid-cols-3 md:w-[580px]">
-          <TabsTrigger value="pending" className="text-sm font-semibold">
+        <TabsList className="grid h-11 w-full grid-cols-3 sm:h-12 md:w-[580px]">
+          <TabsTrigger value="pending" className="px-1.5 text-xs font-semibold sm:px-3 sm:text-sm">
             Por Cobrar ({pending.length})
           </TabsTrigger>
-          <TabsTrigger value="paid" className="text-sm font-semibold">
-            Ya Cobrados ({paid.length})
+          <TabsTrigger value="paid" className="px-1.5 text-xs font-semibold sm:px-3 sm:text-sm">
+            Cobrados ({paid.length})
           </TabsTrigger>
-          <TabsTrigger value="overdue" className="text-sm font-semibold">
+          <TabsTrigger value="overdue" className="px-1.5 text-xs font-semibold sm:px-3 sm:text-sm">
             Vencidos ({overdue.length})
           </TabsTrigger>
         </TabsList>

@@ -115,6 +115,7 @@ export interface LoanItem {
   code: string;
   clientId: string;
   clientName: string;
+  clientPhone: string;
   principal: number;
   interestRate: number;
   currency: Currency;
@@ -549,6 +550,7 @@ const BASE_LOANS: LoanItem[] = [
     code: "PR-2026-0501",
     clientId: "cli-101",
     clientName: "Juan Pablo Arce",
+    clientPhone: "71548291",
     principal: 15000,
     interestRate: 12,
     currency: "BOB",
@@ -589,6 +591,7 @@ const BASE_LOANS: LoanItem[] = [
     code: "PR-2026-0502",
     clientId: "cli-102",
     clientName: "Sonia Condori Mamani",
+    clientPhone: "76492011",
     principal: 20000,
     interestRate: 12,
     currency: "BOB",
@@ -640,6 +643,7 @@ const BASE_LOANS: LoanItem[] = [
     code: "PR-2026-0503",
     clientId: "cli-103",
     clientName: "Rodrigo Torrez Claure",
+    clientPhone: "70918273",
     principal: 3000,
     interestRate: 10,
     currency: "USD",
@@ -670,6 +674,7 @@ const BASE_LOANS: LoanItem[] = [
     code: "PR-2026-0412",
     clientId: "cli-104",
     clientName: "Elena Flores Gutiérrez",
+    clientPhone: "68419203",
     principal: 8000,
     interestRate: 10,
     currency: "BOB",

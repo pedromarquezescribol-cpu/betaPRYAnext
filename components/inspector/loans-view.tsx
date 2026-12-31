@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Ban, Search } from "lucide-react";
+import { Ban, MessageCircle, Phone, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -32,6 +33,7 @@ import {
   formatDateTimeBO,
   type Currency,
 } from "@/lib/format";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/contact-links";
 import type { LoanItem } from "@/lib/mock-data";
 import {
   INSTALLMENT_STATUS_LABEL,
@@ -39,6 +41,20 @@ import {
   LOAN_STATUS_LABEL,
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
+
+const LOAN_FILTER_LABELS: Record<"all" | LoanItem["status"], string> = {
+  all: "Todos los estados",
+  active: "Activo",
+  up_to_date: "Al día",
+  overdue: "En mora",
+  completed: "Finalizado",
+};
+
+const CURRENCY_FILTER_LABELS: Record<"all" | Currency, string> = {
+  all: "Todas las monedas",
+  BOB: "Bolivianos (Bs.-)",
+  USD: "Dólares ($us)",
+};
 
 export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
   const [search, setSearch] = React.useState("");
@@ -91,8 +107,10 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
               v && setStatusFilter(v as "all" | LoanItem["status"])
             }
           >
-            <SelectTrigger className="h-11 w-48 text-base">
-              <SelectValue placeholder="Estado" />
+            <SelectTrigger className="w-full text-sm data-[size=default]:h-11 sm:w-48">
+              <SelectValue placeholder="Estado">
+                {LOAN_FILTER_LABELS[statusFilter]}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los estados</SelectItem>
@@ -108,8 +126,10 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
               v && setCurrencyFilter(v as "all" | Currency)
             }
           >
-            <SelectTrigger className="h-11 w-44 text-base">
-              <SelectValue placeholder="Moneda" />
+            <SelectTrigger className="w-full text-sm data-[size=default]:h-11 sm:w-48">
+              <SelectValue placeholder="Moneda">
+                {CURRENCY_FILTER_LABELS[currencyFilter]}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas las monedas</SelectItem>
@@ -195,7 +215,7 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
                   </Badge>
                 </div>
               </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-4">
+              <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                 <div className="rounded-xl border border-border p-3">
                   <div className="text-xs text-muted-foreground">
                     Capital Prestado
@@ -235,52 +255,135 @@ export function LoansInspectorView({ loans }: { loans: LoanItem[] }) {
                 <CardTitle className="text-lg">Cuotas del Préstamo</CardTitle>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="text-sm">#</TableHead>
-                      <TableHead className="text-sm">Vencimiento</TableHead>
-                      <TableHead className="text-sm">Total Cuota</TableHead>
-                      <TableHead className="text-sm">Pagado</TableHead>
-                      <TableHead className="text-sm">Saldo</TableHead>
-                      <TableHead className="text-sm">Estado</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="tabular-nums">
-                    {selectedLoan.installments.map((inst) => (
-                      <TableRow key={inst.number}>
-                        <TableCell className="py-3.5 font-mono text-sm">
-                          {inst.number}
-                        </TableCell>
-                        <TableCell className="py-3.5 text-sm">
-                          {formatDateBO(inst.dueDate)}
-                        </TableCell>
-                        <TableCell className="py-3.5 text-sm font-medium">
-                          {formatCurrency(inst.total, selectedLoan.currency)}
-                        </TableCell>
-                        <TableCell className="py-3.5 text-sm">
-                          {formatCurrency(inst.paid, selectedLoan.currency)}
-                        </TableCell>
-                        <TableCell className="py-3.5 text-sm font-bold">
-                          {formatCurrency(inst.balance, selectedLoan.currency)}
-                        </TableCell>
-                        <TableCell className="py-3.5">
-                          <Badge
-                            variant={
-                              inst.status === "OVERDUE"
-                                ? "destructive"
-                                : "secondary"
-                            }
-                            className="text-xs"
-                          >
-                            {INSTALLMENT_STATUS_LABEL[inst.status]}
-                            {inst.daysOverdue > 0 && ` (${inst.daysOverdue}d)`}
-                          </Badge>
-                        </TableCell>
+                {/* Vista Móvil de Cuotas */}
+                <div className="space-y-2.5 md:hidden">
+                  {selectedLoan.installments.map((inst) => (
+                    <div
+                      key={inst.number}
+                      className="rounded-xl border border-border p-3 text-sm tabular-nums"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold">
+                          Cuota #{inst.number}
+                        </span>
+                        <Badge
+                          variant={
+                            inst.status === "OVERDUE"
+                              ? "destructive"
+                              : "secondary"
+                          }
+                          className="text-xs"
+                        >
+                          {INSTALLMENT_STATUS_LABEL[inst.status]}
+                          {inst.daysOverdue > 0 && ` (${inst.daysOverdue}d)`}
+                        </Badge>
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        Vence: {formatDateBO(inst.dueDate)}
+                      </div>
+                      <div className="mt-2 grid grid-cols-3 gap-2 border-t border-border pt-2 text-xs">
+                        <div>
+                          <span className="text-muted-foreground">Total</span>
+                          <div className="font-semibold">
+                            {formatCurrency(inst.total, selectedLoan.currency)}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Pagado</span>
+                          <div className="font-semibold">
+                            {formatCurrency(inst.paid, selectedLoan.currency)}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Saldo</span>
+                          <div className="font-bold">
+                            {formatCurrency(inst.balance, selectedLoan.currency)}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Vista Escritorio de Cuotas */}
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="text-sm">#</TableHead>
+                        <TableHead className="text-sm">Vencimiento</TableHead>
+                        <TableHead className="text-sm">Total Cuota</TableHead>
+                        <TableHead className="text-sm">Pagado</TableHead>
+                        <TableHead className="text-sm">Saldo</TableHead>
+                        <TableHead className="text-sm">Estado</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody className="tabular-nums">
+                      {selectedLoan.installments.map((inst) => (
+                        <TableRow key={inst.number}>
+                          <TableCell className="py-3.5 font-mono text-sm">
+                            {inst.number}
+                          </TableCell>
+                          <TableCell className="py-3.5 text-sm">
+                            {formatDateBO(inst.dueDate)}
+                          </TableCell>
+                          <TableCell className="py-3.5 text-sm font-medium">
+                            {formatCurrency(inst.total, selectedLoan.currency)}
+                          </TableCell>
+                          <TableCell className="py-3.5 text-sm">
+                            {formatCurrency(inst.paid, selectedLoan.currency)}
+                          </TableCell>
+                          <TableCell className="py-3.5 text-sm font-bold">
+                            {formatCurrency(inst.balance, selectedLoan.currency)}
+                          </TableCell>
+                          <TableCell className="py-3.5">
+                            <Badge
+                              variant={
+                                inst.status === "OVERDUE"
+                                  ? "destructive"
+                                  : "secondary"
+                              }
+                              className="text-xs"
+                            >
+                              {INSTALLMENT_STATUS_LABEL[inst.status]}
+                              {inst.daysOverdue > 0 && ` (${inst.daysOverdue}d)`}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Acciones de contacto directo con el cliente */}
+                <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-border pt-4 sm:grid-cols-2">
+                  <a
+                    href={buildTelUrl(selectedLoan.clientPhone)}
+                    className="w-full"
+                  >
+                    <Button
+                      variant="outline"
+                      className="h-10 w-full justify-center gap-2 text-sm font-semibold"
+                    >
+                      <Phone className="h-4 w-4 shrink-0 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                      <span>Llamar ({selectedLoan.clientPhone})</span>
+                    </Button>
+                  </a>
+                  <a
+                    href={buildWhatsAppUrl(
+                      selectedLoan.clientPhone,
+                      `Hola ${selectedLoan.clientName}, te contactamos respecto a tu préstamo ${selectedLoan.code}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full"
+                  >
+                    <Button className="h-10 w-full justify-center gap-2 bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500">
+                      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Enviar WhatsApp</span>
+                    </Button>
+                  </a>
+                </div>
               </CardContent>
             </Card>
 

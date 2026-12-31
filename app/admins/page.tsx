@@ -43,6 +43,12 @@ import {
 } from "@/lib/format";
 import { ADMIN_TENANTS } from "@/lib/mock-data";
 
+const STATUS_FILTER_LABELS: Record<"all" | "active" | "inactive", string> = {
+  all: "Todos",
+  active: "Solo Activos",
+  inactive: "Solo Desactivados",
+};
+
 export default function AdminsManagementPage() {
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<
@@ -74,9 +80,9 @@ export default function AdminsManagementPage() {
           actions={
             <Button
               onClick={() => setModal({ type: "create" })}
-              className="h-12 bg-brand-blue px-5 text-base font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950"
+              className="h-11 w-full bg-brand-blue px-5 text-sm font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950 sm:h-12 sm:w-auto sm:text-base"
             >
-              <Plus className="mr-2 h-5 w-5" />
+              <Plus className="mr-2 h-5 w-5" aria-hidden="true" />
               Crear Nuevo Admin
             </Button>
           }
@@ -84,7 +90,7 @@ export default function AdminsManagementPage() {
 
         <Card>
           <CardHeader className="pb-4">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
               <div>
                 <CardTitle className="text-lg">
                   Lista de Negocios ({filtered.length})
@@ -94,9 +100,12 @@ export default function AdminsManagementPage() {
                   los datos de un negocio sin modificar nada.
                 </CardDescription>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:w-72">
-                  <Search className="absolute top-3 left-3.5 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  <Search
+                    className="absolute top-3.5 left-3.5 h-4 w-4 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                   <Input
                     name="admin-search"
                     autoComplete="off"
@@ -104,7 +113,7 @@ export default function AdminsManagementPage() {
                     aria-label="Buscar administrador por nombre o negocio"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="h-11 pl-10 text-base"
+                    className="h-11 pl-10 text-sm"
                   />
                 </div>
                 <Select
@@ -113,8 +122,10 @@ export default function AdminsManagementPage() {
                     v && setStatusFilter(v as "all" | "active" | "inactive")
                   }
                 >
-                  <SelectTrigger className="h-11 w-full text-base sm:w-44">
-                    <SelectValue placeholder="Estado" />
+                  <SelectTrigger className="w-full text-sm data-[size=default]:h-11 sm:w-44">
+                    <SelectValue placeholder="Estado">
+                      {STATUS_FILTER_LABELS[statusFilter]}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos</SelectItem>
@@ -127,120 +138,253 @@ export default function AdminsManagementPage() {
           </CardHeader>
 
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-sm">Administrador</TableHead>
-                  <TableHead className="text-sm">Negocio</TableHead>
-                  <TableHead className="text-sm">Estado de Acceso</TableHead>
-                  <TableHead className="text-sm">Capital en Calle</TableHead>
-                  <TableHead className="text-sm">Morosidad</TableHead>
-                  <TableHead className="text-right text-sm">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filtered.map((admin) => (
-                  <TableRow key={admin.id}>
-                    <TableCell className="py-4">
-                      <div className="text-base font-bold">{admin.name}</div>
-                      <div className="text-sm text-muted-foreground">
-                        Usuario: @{admin.username}
+            {/* Vista Móvil (Tarjetas 100% responsivas, cero scroll horizontal) */}
+            <div className="space-y-4 md:hidden">
+              {filtered.map((admin) => (
+                <div
+                  key={admin.id}
+                  className="space-y-3.5 rounded-xl border border-border bg-card p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="break-words text-base font-bold">
+                        {admin.name}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        Creado: {formatDateBO(admin.createdAt)}
+                        @{admin.username} · {admin.businessName}
                       </div>
-                    </TableCell>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <Switch
+                        checked={admin.isActive}
+                        onCheckedChange={() =>
+                          setModal({ type: "toggle", admin })
+                        }
+                        aria-label={`Cambiar estado de ${admin.name}`}
+                      />
+                      <Badge
+                        variant={admin.isActive ? "secondary" : "destructive"}
+                        className={
+                          admin.isActive
+                            ? "bg-brand-lime/50 text-slate-900 dark:bg-brand-lime/20 dark:text-brand-lime"
+                            : ""
+                        }
+                      >
+                        {admin.isActive ? "Activo" : "Inactivo"}
+                      </Badge>
+                    </div>
+                  </div>
 
-                    <TableCell className="py-4">
-                      <div className="text-base font-medium">
-                        {admin.businessName}
-                      </div>
-                      <div className="text-sm text-muted-foreground">
-                        {admin.clientsCount} clientes · {admin.activeLoans}{" "}
-                        préstamos
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        Último uso: {formatDateTimeBO(admin.lastActivity)}
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="py-4">
-                      <div className="flex items-center gap-3">
-                        <Switch
-                          checked={admin.isActive}
-                          onCheckedChange={() =>
-                            setModal({ type: "toggle", admin })
-                          }
-                          aria-label={`Cambiar estado de ${admin.name}`}
-                        />
-                        <Badge
-                          variant={admin.isActive ? "secondary" : "destructive"}
-                          className={
-                            admin.isActive
-                              ? "bg-brand-lime/50 px-2.5 py-1 text-xs font-semibold text-slate-900 dark:bg-brand-lime/20 dark:text-brand-lime"
-                              : "px-2.5 py-1 text-xs font-semibold"
-                          }
-                        >
-                          {admin.isActive ? "✓ Activo" : "✕ Desactivado"}
-                        </Badge>
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="py-4 tabular-nums">
-                      <div className="text-base font-bold text-brand-blue dark:text-brand-sky">
+                  <div className="grid grid-cols-2 gap-2.5 rounded-lg bg-muted/40 p-3 text-xs tabular-nums">
+                    <div>
+                      <div className="text-muted-foreground">Capital en calle</div>
+                      <div className="mt-0.5 text-sm font-bold text-brand-blue dark:text-brand-sky">
                         {formatCurrency(admin.capitalBOB, "BOB")}
                       </div>
                       {admin.capitalUSD > 0 && (
-                        <div className="text-sm font-medium text-muted-foreground">
+                        <div className="font-medium text-muted-foreground">
                           {formatCurrency(admin.capitalUSD, "USD")}
                         </div>
                       )}
-                    </TableCell>
-
-                    <TableCell className="py-4 tabular-nums">
-                      <Badge
-                        variant={
-                          admin.delinquencyRate >= 20
-                            ? "destructive"
-                            : "secondary"
-                        }
-                        className="px-2.5 py-1 text-sm font-semibold"
-                      >
-                        {admin.delinquencyRate >= 20 ? "⚠ " : ""}
-                        {formatPercent(admin.delinquencyRate)}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="py-4 text-right">
-                      <div className="flex flex-wrap items-center justify-end gap-2">
-                        <Link href={`/inspector/${admin.id}`}>
-                          <Button className="h-10 gap-2 bg-brand-blue px-3.5 text-sm font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950">
-                            <Eye className="h-4 w-4" />
-                            Ver Reportes
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="outline"
-                          className="h-10 gap-1.5 px-3 text-sm"
-                          onClick={() => setModal({ type: "edit", admin })}
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Morosidad y cartera</div>
+                      <div className="mt-0.5">
+                        <Badge
+                          variant={
+                            admin.delinquencyRate >= 20
+                              ? "destructive"
+                              : "secondary"
+                          }
                         >
-                          <Pencil className="h-4 w-4" />
-                          Editar
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="h-10 gap-1.5 px-3 text-sm"
-                          onClick={() => setModal({ type: "password", admin })}
-                        >
-                          <KeyRound className="h-4 w-4" />
-                          Contraseña
-                        </Button>
+                          {admin.delinquencyRate >= 20 ? "⚠ " : ""}
+                          {formatPercent(admin.delinquencyRate)}
+                        </Badge>
                       </div>
-                    </TableCell>
+                      <div className="mt-1 text-muted-foreground">
+                        {admin.clientsCount} cli · {admin.activeLoans} prést.
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <Link href={`/inspector/${admin.id}`} className="w-full">
+                      <Button className="h-10 w-full justify-center gap-2 bg-brand-blue text-sm font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950">
+                        <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>Ver Reportes</span>
+                      </Button>
+                    </Link>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button
+                        variant="outline"
+                        className="h-9 w-full justify-center gap-1.5 text-xs font-medium"
+                        onClick={() => setModal({ type: "edit", admin })}
+                      >
+                        <Pencil className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Editar</span>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="h-9 w-full justify-center gap-1.5 text-xs font-medium"
+                        onClick={() => setModal({ type: "password", admin })}
+                      >
+                        <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Clave</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Vista Escritorio (Tabla limpia con anchos controlados) */}
+            <div className="hidden md:block">
+              <Table className="w-full table-fixed">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[22%] px-2.5 text-xs">
+                      Administrador
+                    </TableHead>
+                    <TableHead className="w-[22%] px-2.5 text-xs">
+                      Negocio
+                    </TableHead>
+                    <TableHead className="w-[15%] px-2.5 text-xs">
+                      Estado
+                    </TableHead>
+                    <TableHead className="w-[14%] px-2.5 text-xs">
+                      Capital
+                    </TableHead>
+                    <TableHead className="w-[9%] px-2.5 text-xs">
+                      Mora
+                    </TableHead>
+                    <TableHead className="w-[196px] px-2.5 text-right text-xs">
+                      Acciones
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map((admin) => (
+                    <TableRow key={admin.id}>
+                      <TableCell className="min-w-0 px-2.5 py-3 align-middle whitespace-normal">
+                        <div className="line-clamp-2 break-words text-sm font-semibold leading-snug">
+                          {admin.name}
+                        </div>
+                        <div className="truncate text-xs text-muted-foreground">
+                          @{admin.username}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          Alta: {formatDateBO(admin.createdAt)}
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="min-w-0 px-2.5 py-3 align-middle whitespace-normal">
+                        <div className="line-clamp-2 break-words text-sm font-medium leading-snug">
+                          {admin.businessName}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {admin.clientsCount} cli · {admin.activeLoans} prést.
+                        </div>
+                        <div className="truncate text-[11px] text-muted-foreground">
+                          {formatDateTimeBO(admin.lastActivity)}
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="px-2.5 py-3 align-middle">
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={admin.isActive}
+                            onCheckedChange={() =>
+                              setModal({ type: "toggle", admin })
+                            }
+                            aria-label={`Cambiar estado de ${admin.name}`}
+                          />
+                          <Badge
+                            variant={
+                              admin.isActive ? "secondary" : "destructive"
+                            }
+                            className={
+                              admin.isActive
+                                ? "bg-brand-lime/50 px-2 py-0.5 text-[11px] font-semibold text-slate-900 dark:bg-brand-lime/20 dark:text-brand-lime"
+                                : "px-2 py-0.5 text-[11px] font-semibold"
+                            }
+                          >
+                            {admin.isActive ? "Activo" : "Inactivo"}
+                          </Badge>
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="px-2.5 py-3 align-middle tabular-nums">
+                        <div className="text-sm font-bold text-brand-blue dark:text-brand-sky">
+                          {formatCurrency(admin.capitalBOB, "BOB")}
+                        </div>
+                        {admin.capitalUSD > 0 && (
+                          <div className="text-xs font-medium text-muted-foreground">
+                            {formatCurrency(admin.capitalUSD, "USD")}
+                          </div>
+                        )}
+                      </TableCell>
+
+                      <TableCell className="px-2.5 py-3 align-middle tabular-nums">
+                        <Badge
+                          variant={
+                            admin.delinquencyRate >= 20
+                              ? "destructive"
+                              : "secondary"
+                          }
+                          className="px-2 py-0.5 text-xs font-semibold"
+                        >
+                          {admin.delinquencyRate >= 20 ? "⚠ " : ""}
+                          {formatPercent(admin.delinquencyRate)}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell className="px-2.5 py-3 text-right align-middle">
+                        <div className="ml-auto flex w-[180px] flex-col gap-1.5">
+                          <Link
+                            href={`/inspector/${admin.id}`}
+                            className="w-full"
+                          >
+                            <Button className="h-9 w-full justify-center gap-1.5 bg-brand-blue text-xs font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950">
+                              <Eye
+                                className="h-3.5 w-3.5 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Ver Reportes</span>
+                            </Button>
+                          </Link>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <Button
+                              variant="outline"
+                              className="h-8 w-full justify-center gap-1 px-2 text-xs font-medium"
+                              onClick={() => setModal({ type: "edit", admin })}
+                            >
+                              <Pencil
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Editar</span>
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="h-8 w-full justify-center gap-1 px-2 text-xs font-medium"
+                              onClick={() =>
+                                setModal({ type: "password", admin })
+                              }
+                            >
+                              <KeyRound
+                                className="h-3 w-3 shrink-0"
+                                aria-hidden="true"
+                              />
+                              <span>Clave</span>
+                            </Button>
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       </div>

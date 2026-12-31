@@ -93,7 +93,7 @@ export default async function InspectorConfigPage({
             </div>
 
             <div className="rounded-xl border border-brand-sky/60 bg-secondary/60 p-4 sm:col-span-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-brand-blue dark:text-brand-sky">
                     Días de Gracia antes de Mora
@@ -103,7 +103,7 @@ export default async function InspectorConfigPage({
                     pasa a estado vencido.
                   </p>
                 </div>
-                <div className="text-3xl font-bold text-brand-blue dark:text-brand-sky">
+                <div className="shrink-0 text-2xl font-bold text-brand-blue dark:text-brand-sky sm:text-3xl">
                   {config.graceDays} días
                 </div>
               </div>

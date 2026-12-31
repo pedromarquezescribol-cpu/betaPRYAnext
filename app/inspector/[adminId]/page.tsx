@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import {
   AlertCircle,
+  MessageCircle,
   Phone,
   ShieldAlert,
   TrendingDown,
@@ -10,6 +11,7 @@ import {
 import { InspectorShell } from "@/components/inspector-shell";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,6 +20,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatCurrency, formatDateBO, formatPercent } from "@/lib/format";
+import { buildTelUrl, buildWhatsAppUrl } from "@/lib/contact-links";
 import { getAdminById, getInspectorData } from "@/lib/mock-data";
 
 export default async function InspectorHomePage({
@@ -202,12 +205,44 @@ export default async function InspectorHomePage({
                     <span>Venció el {formatDateBO(item.dueDate)}</span>
                   </div>
                 </div>
-                <div className="text-left sm:text-right">
-                  <div className="text-sm text-muted-foreground">
-                    Falta pagar
+                <div className="flex flex-col items-start gap-2.5 sm:items-end">
+                  <div className="text-left sm:text-right">
+                    <div className="text-sm text-muted-foreground">
+                      Falta pagar
+                    </div>
+                    <div className="text-xl font-bold text-destructive tabular-nums">
+                      {formatCurrency(item.pendingAmount, item.currency)}
+                    </div>
                   </div>
-                  <div className="text-xl font-bold text-destructive">
-                    {formatCurrency(item.pendingAmount, item.currency)}
+                  <div className="flex items-center gap-2">
+                    <a href={buildTelUrl(item.clientPhone)}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+                        aria-label={`Llamar a ${item.clientName}`}
+                      >
+                        <Phone className="h-3.5 w-3.5 text-brand-blue dark:text-brand-sky" aria-hidden="true" />
+                        <span>Llamar</span>
+                      </Button>
+                    </a>
+                    <a
+                      href={buildWhatsAppUrl(
+                        item.clientPhone,
+                        `Hola ${item.clientName}, te recordamos tu cuota #${item.installmentNumber} del préstamo ${item.loanCode} con ${item.daysOverdue} días de mora.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Button
+                        size="sm"
+                        className="h-8 gap-1.5 bg-emerald-600 px-2.5 text-xs font-medium text-white hover:bg-emerald-700"
+                        aria-label={`Enviar WhatsApp a ${item.clientName}`}
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>WhatsApp</span>
+                      </Button>
+                    </a>
                   </div>
                 </div>
               </div>

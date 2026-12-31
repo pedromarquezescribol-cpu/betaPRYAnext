@@ -37,14 +37,14 @@ export default function GlobalDashboardPage() {
           description="Consulta clientes en toda la red y revisa el estado general de los prestamistas."
           actions={
             <>
-              <Link href="/admins">
-                <Button className="h-12 bg-brand-blue px-5 text-base font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950">
+              <Link href="/admins" className="w-full sm:w-auto">
+                <Button className="h-11 w-full bg-brand-blue px-5 text-sm font-semibold text-white hover:bg-brand-blue/90 dark:bg-brand-sky dark:text-slate-950 sm:h-12 sm:w-auto sm:text-base">
                   Ver Administradores
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                 </Button>
               </Link>
-              <Link href="/reports">
-                <Button variant="outline" className="h-12 px-5 text-base">
+              <Link href="/reports" className="w-full sm:w-auto">
+                <Button variant="outline" className="h-11 w-full px-5 text-sm sm:h-12 sm:w-auto sm:text-base">
                   Comparativas
                 </Button>
               </Link>
